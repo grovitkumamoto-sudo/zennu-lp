@@ -21,6 +21,7 @@ eleventyExcludeFromCollections: true
   <meta property="og:image" content="{{ site.meta.url }}/images/ix001-3/IX001-FV-1.jpg">
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" as="image" href="/images/ix001-3/IX001-FV-1.jpg" fetchpriority="high">
+  <script>if (/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent)) document.documentElement.classList.add("is-meta-inapp");</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -61,6 +62,13 @@ eleventyExcludeFromCollections: true
     .ix001-widget-frame iframe { display: block; width: 100%; min-height: 2600px; border: 0; background: #fff; }
     .ix001-reserve-fallback { margin: 14px 0 0; color: #555; font-size: 12px; line-height: 1.7; text-align: center; }
     .ix001-reserve-fallback a { color: #9a4b26; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .ix001-inapp-reserve { display: none; padding: 8px 0 4px; text-align: center; }
+    .is-meta-inapp .ix001-widget-reserve { display: none; }
+    .is-meta-inapp .ix001-inapp-reserve { display: block; }
+    .is-meta-inapp .ix001-widget-program-help { display: none; }
+    .ix001-inapp-button { min-height: 62px; display: flex; align-items: center; justify-content: center; padding: 14px 20px; border-radius: 999px; background: #78df00; color: #111; font-size: clamp(17px, 4.8vw, 21px); font-weight: 900; line-height: 1.35; text-decoration: none; box-shadow: 0 8px 20px rgba(0, 0, 0, .16); }
+    .ix001-inapp-button:focus-visible { outline: 3px solid #1b7d00; outline-offset: 3px; }
+    .ix001-inapp-note { margin: 14px 4px 0; color: #555; font-size: 12px; line-height: 1.8; }
     .ix001-sticky { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; width: min(100%, 540px); margin: 0 auto; padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; background: rgba(17, 17, 17, .96); border-top: 2px solid #ff913f; box-shadow: 0 -5px 20px rgba(0, 0, 0, .23); }
     .ix001-sticky a { min-width: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px; font-size: 15px; font-weight: 900; line-height: 1.15; text-align: center; text-decoration: none; white-space: nowrap; }
     .ix001-sticky a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -118,12 +126,18 @@ eleventyExcludeFromCollections: true
       <div class="ix001-reserve-head">
         <span class="eyebrow">FREE TRIAL RESERVATION</span>
         <h2 id="reserve-title">無料体験のご予約</h2>
-        <p>空き日時を選んで、そのままご予約いただけます。<br>プログラムは「カウンセリング＋体験トレーニング」をお選びください。</p>
+        <p>空き日時を選んで、そのままご予約いただけます。<span class="ix001-widget-program-help"><br>プログラムは「カウンセリング＋体験トレーニング」をお選びください。</span></p>
       </div>
-      <div class="ix001-widget-frame">
-        <iframe id="hacomono-widget-w0002" src="https://zennuwellnessdesign.hacomono.jp/widgets/2?isFilterableByCategory=false&amp;isShowStudioInfo=true&amp;studioIds=1" title="ZenNu無料体験予約" loading="eager"></iframe>
+      <div class="ix001-widget-reserve">
+        <div class="ix001-widget-frame" data-hacomono-widget-mount>
+          <noscript><iframe id="hacomono-widget-w0002" src="https://zennuwellnessdesign.hacomono.jp/widgets/2?isFilterableByCategory=false&amp;isShowStudioInfo=true&amp;studioIds=1" title="ZenNu無料体験予約" loading="eager"></iframe></noscript>
+        </div>
+        <p class="ix001-reserve-fallback">予約画面が表示されない場合は <a href="{{ trialUrl }}" target="_blank" rel="noopener noreferrer" data-click-label="予約画面を開く｜LP11_代替" data-click-type="conversion">こちらから開く</a></p>
       </div>
-      <p class="ix001-reserve-fallback">予約画面が表示されない場合は <a href="{{ trialUrl }}" target="_blank" rel="noopener noreferrer" data-click-label="予約画面を開く｜LP11_代替" data-click-type="conversion">こちらから開く</a></p>
+      <div class="ix001-inapp-reserve">
+        <a class="ix001-inapp-button" href="{{ trialUrl }}" data-inapp-hacomono-cta data-lp-variant="cp11lp" data-click-label="予約画面へ移動｜LP11_アプリ内" data-click-type="conversion">空き日時を見て予約する</a>
+        <p class="ix001-inapp-note">予約画面（hacomono）に移ります。プログラムは「カウンセリング＋体験トレーニング」をお選びください。</p>
+      </div>
     </section>
   </main>
   <nav class="ix001-sticky" aria-label="体験予約とLINE追加">
@@ -155,7 +169,20 @@ eleventyExcludeFromCollections: true
       });
     })();
   </script>
-  <script src="https://zennuwellnessdesign.hacomono.jp/js/widget.js"></script>
+  <script>
+    if (!document.documentElement.classList.contains('is-meta-inapp')) {
+      const mount = document.querySelector('[data-hacomono-widget-mount]');
+      const widget = document.createElement('iframe');
+      widget.id = 'hacomono-widget-w0002';
+      widget.src = 'https://zennuwellnessdesign.hacomono.jp/widgets/2?isFilterableByCategory=false&isShowStudioInfo=true&studioIds=1';
+      widget.title = 'ZenNu無料体験予約';
+      widget.loading = 'eager';
+      mount.append(widget);
+      const widgetScript = document.createElement('script');
+      widgetScript.src = 'https://zennuwellnessdesign.hacomono.jp/js/widget.js';
+      document.body.append(widgetScript);
+    }
+  </script>
   {% include "click-tracking.njk" %}
   {% include "ix-section-tracking.njk" %}
   {% set skipSectionTracking = true %}

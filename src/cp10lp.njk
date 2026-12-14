@@ -21,6 +21,7 @@ eleventyExcludeFromCollections: true
   <meta property="og:image" content="{{ site.meta.url }}/images/ix002-1/IX002-FV-1.jpg">
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" as="image" href="/images/ix002-1/IX002-FV-1.jpg" fetchpriority="high">
+  <script>if (/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent)) document.documentElement.classList.add("is-meta-inapp");</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -63,6 +64,13 @@ eleventyExcludeFromCollections: true
     .ix002-widget-frame iframe { display: block; width: 100%; min-height: 2600px; border: 0; background: #fff; }
     .ix002-reserve-fallback { margin: 14px 0 0; color: #555; font-size: 12px; line-height: 1.7; text-align: center; }
     .ix002-reserve-fallback a { color: #59451a; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .ix002-inapp-reserve { display: none; padding: 8px 0 4px; text-align: center; }
+    .is-meta-inapp .ix002-widget-reserve { display: none; }
+    .is-meta-inapp .ix002-inapp-reserve { display: block; }
+    .is-meta-inapp .ix002-widget-program-help { display: none; }
+    .ix002-inapp-button { min-height: 62px; display: flex; align-items: center; justify-content: center; padding: 14px 20px; border-radius: 999px; background: #d7c58c; color: #111; font-size: clamp(17px, 4.8vw, 21px); font-weight: 900; line-height: 1.35; text-decoration: none; box-shadow: 0 8px 20px rgba(0, 0, 0, .16); }
+    .ix002-inapp-button:focus-visible { outline: 3px solid #59451a; outline-offset: 3px; }
+    .ix002-inapp-note { margin: 14px 4px 0; color: #555; font-size: 12px; line-height: 1.8; }
     .ix002-sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
       overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -138,12 +146,18 @@ eleventyExcludeFromCollections: true
       <div class="ix002-reserve-head">
         <span class="eyebrow">FREE TRIAL RESERVATION</span>
         <h2 id="reserve-title">無料体験のご予約</h2>
-        <p>空き日時を選んで、そのままご予約いただけます。<br>プログラムは「カウンセリング＋体験トレーニング」をお選びください。</p>
+        <p>空き日時を選んで、そのままご予約いただけます。<span class="ix002-widget-program-help"><br>プログラムは「カウンセリング＋体験トレーニング」をお選びください。</span></p>
       </div>
-      <div class="ix002-widget-frame">
-        <iframe id="hacomono-widget-w0002" src="https://zennuwellnessdesign.hacomono.jp/widgets/2?isFilterableByCategory=false&amp;isShowStudioInfo=true&amp;studioIds=1" title="ZenNu無料体験予約" loading="eager"></iframe>
+      <div class="ix002-widget-reserve">
+        <div class="ix002-widget-frame" data-hacomono-widget-mount>
+          <noscript><iframe id="hacomono-widget-w0002" src="https://zennuwellnessdesign.hacomono.jp/widgets/2?isFilterableByCategory=false&amp;isShowStudioInfo=true&amp;studioIds=1" title="ZenNu無料体験予約" loading="eager"></iframe></noscript>
+        </div>
+        <p class="ix002-reserve-fallback">予約画面が表示されない場合は <a href="{{ trialUrl }}" target="_blank" rel="noopener noreferrer" data-click-label="予約画面を開く｜LP10_代替" data-click-type="conversion">こちらから開く</a></p>
       </div>
-      <p class="ix002-reserve-fallback">予約画面が表示されない場合は <a href="{{ trialUrl }}" target="_blank" rel="noopener noreferrer" data-click-label="予約画面を開く｜LP10_代替" data-click-type="conversion">こちらから開く</a></p>
+      <div class="ix002-inapp-reserve">
+        <a class="ix002-inapp-button" href="{{ trialUrl }}" data-inapp-hacomono-cta data-lp-variant="cp10lp" data-click-label="予約画面へ移動｜LP10_アプリ内" data-click-type="conversion">空き日時を見て予約する</a>
+        <p class="ix002-inapp-note">予約画面（hacomono）に移ります。プログラムは「カウンセリング＋体験トレーニング」をお選びください。</p>
+      </div>
     </section>
   </main>
   <nav class="ix002-sticky" aria-label="体験予約とLINE追加">
@@ -175,7 +189,20 @@ eleventyExcludeFromCollections: true
       });
     })();
   </script>
-  <script src="https://zennuwellnessdesign.hacomono.jp/js/widget.js"></script>
+  <script>
+    if (!document.documentElement.classList.contains('is-meta-inapp')) {
+      const mount = document.querySelector('[data-hacomono-widget-mount]');
+      const widget = document.createElement('iframe');
+      widget.id = 'hacomono-widget-w0002';
+      widget.src = 'https://zennuwellnessdesign.hacomono.jp/widgets/2?isFilterableByCategory=false&isShowStudioInfo=true&studioIds=1';
+      widget.title = 'ZenNu無料体験予約';
+      widget.loading = 'eager';
+      mount.append(widget);
+      const widgetScript = document.createElement('script');
+      widgetScript.src = 'https://zennuwellnessdesign.hacomono.jp/js/widget.js';
+      document.body.append(widgetScript);
+    }
+  </script>
   {% include "click-tracking.njk" %}
   {% include "ix-section-tracking.njk" %}
   {% set skipSectionTracking = true %}

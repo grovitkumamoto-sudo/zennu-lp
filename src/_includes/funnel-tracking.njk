@@ -10,8 +10,8 @@
   // PostHogはGTM経由で後から読み込まれるので、準備できるまで送信を待つ。
   (() => {
     const queue = [];
-    const send = (event, props) => {
-      queue.push([event, { ...props, lp_path: location.pathname }]);
+    const send = (event, props, options) => {
+      queue.push([event, { ...props, lp_path: location.pathname }, options]);
       (window.dataLayer = window.dataLayer || []).push({ event, ...props });
       flush();
     };
@@ -84,6 +84,36 @@
           interacted = true;
           send("widget_interact", {});
         }, 0);
+      });
+    }
+
+    const inAppTrialButton = document.querySelector("[data-inapp-hacomono-cta]");
+    if (inAppTrialButton) {
+      let leaving = false;
+      inAppTrialButton.addEventListener("click", event => {
+        if (leaving || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        leaving = true;
+        const props = {
+          via: "inapp_button",
+          lp_variant: inAppTrialButton.dataset.lpVariant,
+        };
+        const beaconOptions = { transport: "sendBeacon" };
+        send("hacomono_trial_click", props, beaconOptions);
+        send("widget_interact", props, beaconOptions);
+
+        const startedAt = performance.now();
+        const continueToHacomono = () => {
+          flush();
+          const elapsed = performance.now() - startedAt;
+          const postHogReady = window.posthog && typeof window.posthog.capture === "function";
+          if ((postHogReady && elapsed >= 50) || elapsed >= 300) {
+            location.assign(inAppTrialButton.href);
+            return;
+          }
+          setTimeout(continueToHacomono, 25);
+        };
+        continueToHacomono();
       });
     }
   })();
